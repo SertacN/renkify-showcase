@@ -1,0 +1,238 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-inter);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/*
+ * Renkify teması — public/icon.png logosundan türetildi, mobil paletle hizalı
+ * (mobile/src/constants/colors.ts). Sıcak & tatlı: temiz sıcak krem zemin,
+ * tatlı mercan-pembe (RENKIFY yazısı/kalem ucu), lila vurgu, mint başarı,
+ * şeftali-amber uyarı. Donuk/iç karartıcı değil; light havadar, dark sıcak kakao-plum.
+ */
+:root {
+  --background: oklch(0.978 0.013 60.6); /* #FFF6EF sıcak krem */
+  --foreground: oklch(0.414 0.035 344.8); /* #5A4450 plum-kahve */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.414 0.035 344.8);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.414 0.035 344.8);
+  --primary: oklch(0.741 0.161 2.0); /* #FB7BA3 mercan-pembe */
+  --primary-foreground: oklch(0.995 0.005 350);
+  --secondary: oklch(0.93 0.045 312); /* lila tint */
+  --secondary-foreground: oklch(0.42 0.09 322);
+  --muted: oklch(0.962 0.015 60);
+  --muted-foreground: oklch(0.56 0.032 343);
+  --accent: oklch(0.93 0.05 62); /* şeftali */
+  --accent-foreground: oklch(0.46 0.09 56);
+  --destructive: oklch(0.63 0.19 18);
+  --border: oklch(0.933 0.021 60.7); /* #F4E6DB havadar */
+  --input: oklch(0.933 0.021 60.7);
+  --ring: oklch(0.741 0.161 2.0);
+  --chart-1: oklch(0.741 0.161 2.0); /* pembe */
+  --chart-2: oklch(0.759 0.122 308.6); /* lila */
+  --chart-3: oklch(0.747 0.137 159.6); /* mint */
+  --chart-4: oklch(0.799 0.134 61.4); /* şeftali */
+  --chart-5: oklch(0.871 0.144 88.7); /* sarı */
+  --radius: 1rem;
+  --sidebar: oklch(0.965 0.022 308);
+  --sidebar-foreground: oklch(0.414 0.035 344.8);
+  --sidebar-primary: oklch(0.741 0.161 2.0);
+  --sidebar-primary-foreground: oklch(0.995 0.005 350);
+  --sidebar-accent: oklch(0.9 0.05 308);
+  --sidebar-accent-foreground: oklch(0.4 0.09 308);
+  --sidebar-border: oklch(0.89 0.03 308);
+  --sidebar-ring: oklch(0.741 0.161 2.0);
+}
+
+.dark {
+  --background: oklch(0.262 0.020 337.2); /* #2B2128 sıcak kakao-plum */
+  --foreground: oklch(0.958 0.012 351); /* #F8EEF2 */
+  --card: oklch(0.309 0.026 340.0); /* #392B34 — bg'den belirgin ayrışır */
+  --card-foreground: oklch(0.958 0.012 351);
+  --popover: oklch(0.309 0.026 340.0);
+  --popover-foreground: oklch(0.958 0.012 351);
+  --primary: oklch(0.787 0.135 359.9); /* #FF93B6 parlak tatlı pembe */
+  --primary-foreground: oklch(0.25 0.04 350);
+  --secondary: oklch(0.35 0.06 308); /* lila */
+  --secondary-foreground: oklch(0.92 0.03 308);
+  --muted: oklch(0.33 0.02 340);
+  --muted-foreground: oklch(0.781 0.032 342.8); /* #C7B0BD */
+  --accent: oklch(0.4 0.06 62); /* şeftali (light ile tutarlı) */
+  --accent-foreground: oklch(0.9 0.06 62);
+  --destructive: oklch(0.72 0.16 18);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.787 0.135 359.9);
+  --chart-1: oklch(0.787 0.135 359.9); /* pembe */
+  --chart-2: oklch(0.829 0.085 311.2); /* lila */
+  --chart-3: oklch(0.800 0.123 159.8); /* mint */
+  --chart-4: oklch(0.830 0.117 66.6); /* şeftali */
+  --chart-5: oklch(0.78 0.09 230); /* mavi */
+  --sidebar: oklch(0.29 0.022 340);
+  --sidebar-foreground: oklch(0.958 0.012 351);
+  --sidebar-primary: oklch(0.787 0.135 359.9);
+  --sidebar-primary-foreground: oklch(0.25 0.04 350);
+  --sidebar-accent: oklch(0.35 0.06 308);
+  --sidebar-accent-foreground: oklch(0.92 0.03 308);
+  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-ring: oklch(0.787 0.135 359.9);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* ───────────────────────────────────────────────
+   Yasal sayfalar — prose tipografi.
+   Anasayfa (Renkify-Landing) sıcak paleti ile birebir; tema/dark'tan
+   bağımsız sabit açık renkler kullanır. Başlıklar Baloo 2, gövde Nunito.
+─────────────────────────────────────────────── */
+.legal-prose h1 {
+  font-family: var(--font-baloo-2), sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #4a3540;
+}
+
+.legal-prose .legal-effective {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: #8a7480;
+}
+
+.legal-prose .legal-intro {
+  margin-top: 1.25rem;
+  line-height: 1.75;
+  color: #8a7480;
+}
+
+.legal-prose h2 {
+  margin-top: 2.5rem;
+  margin-bottom: 0.75rem;
+  font-family: var(--font-baloo-2), sans-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #4a3540;
+}
+
+.legal-prose p {
+  margin-bottom: 1rem;
+  line-height: 1.75;
+  color: #5a4450;
+}
+
+.legal-prose ul,
+.legal-prose ol {
+  margin-bottom: 1rem;
+  padding-left: 1.5rem;
+}
+
+.legal-prose ul {
+  list-style-type: disc;
+}
+.legal-prose ol {
+  list-style-type: decimal;
+}
+
+.legal-prose li {
+  margin-bottom: 0.35rem;
+  line-height: 1.75;
+  color: #5a4450;
+}
+
+.legal-prose li::marker {
+  color: #fb7ba3;
+}
+
+.legal-prose strong {
+  color: #4a3540;
+  font-weight: 700;
+}
+
+.legal-prose a {
+  color: #e85f8c;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.legal-prose a:hover {
+  opacity: 0.8;
+}
+
+.legal-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1.5rem;
+  font-size: 0.875rem;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #f4e6db;
+}
+
+.legal-prose th,
+.legal-prose td {
+  border: 1px solid #f4e6db;
+  padding: 0.6rem 0.85rem;
+  text-align: left;
+  vertical-align: top;
+  color: #5a4450;
+}
+
+.legal-prose th {
+  background-color: #fff1e8;
+  font-weight: 700;
+  color: #4a3540;
+}
