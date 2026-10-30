@@ -1,16 +1,15 @@
-# Renkify — Fotoğraflarını Numaralarla Boyamaya Çevir
+# Renkify — Her Gün Yeni Bir Pixel Art, Numaralarla Boya
 
 🇹🇷 Türkçe · 🇬🇧 [English](README.md)
 
-> Herhangi bir fotoğrafı numaralarla boyama şablonuna dönüştüren boyama uygulaması —
-> bir görüntü işleme hattı pikselleri, telefonda boyayacağın numaralı vektör bölgelerine
-> çeviriyor.
+> Her gün yeni bir pixel art görsel açılıyor. Bir renk seç, numaralı karelerini
+> parmağınla boya, serini koru — tek başına ya da arkadaşlarınla birlikte.
 
 🌐 **Web:** [renkify.net](https://renkify.net) &nbsp;·&nbsp;
-🍎 **App Store:** yakında &nbsp;·&nbsp;
-🤖 **Google Play:** yakında
+🍎 **App Store:** [Renkify](https://apps.apple.com/app/id6788529357) &nbsp;·&nbsp;
+🤖 **Google Play:** kapalı testte
 
-> **Bu depo hakkında.** Bu, uçtan uca (görüntü hattı, backend, web ve mobil) tasarlayıp
+> **Bu depo hakkında.** Bu, uçtan uca (içerik hattı, backend, web ve mobil) tasarlayıp
 > geliştirdiğim bir uygulamanın **vaka çalışması / mimari yazısı**. Ürünün kaynak kodu
 > özel; bu belge sistemin tasarımını ve arkasındaki mühendislik kararlarını anlatıyor —
 > özel kodu ifşa etmeden.
@@ -18,287 +17,282 @@
 > **Tek istisna:** [`web/`](web/) klasöründe **herkese açık tanıtım sitesinin gerçek kaynak
 > kodu** var ([renkify.net](https://renkify.net)) — landing sayfası, yasal sayfaları ve
 > paylaşım yönlendirmesi. Buraya **çalıştırmak için değil, okumak için** kondu — kısmi bir
-> kopya, olduğu gibi kurulmaz ve derlenmez. Backend, görüntü hattı ve mobil kaynak dahil
+> kopya, olduğu gibi kurulmaz ve derlenmez. Backend, admin paneli ve mobil kaynak dahil
 > değil.
 
 ---
 
-## Problem
+## Ürün ve Neden Değişti
 
-Boyama uygulamaları sabit bir katalogla gelir: başkasının çizimlerini boyarsın. Renkify
-bunu tersine çeviriyor — **şablon senin kendi fotoğrafın.** Kameranı köpeğine, çocuğuna,
-tatil karesine çevir; birkaç saniye sonra elinde gerçek bir numaralarla boyama sayfası
-olsun: düz renk bölgeleri, her birinin üstünde bir numara, her biri dokunulabilir.
+Renkify **1.x: fotoğraf → numaralarla boyama** olarak yayına çıktı. Fotoğraf çekiyordun,
+Python / OpenCV hattı onu numaralı vektör bölgelerine çeviriyordu, sen de telefonda
+boyuyordun. Mühendislik tarafı sağlamdı — hattın özeti [aşağıda](#geriye-bakış-1x-fotoğraf-hattı)
+— ama ürün tutmadı: gerçek fotoğraflar ~420 düzensiz bölgeye ve çamura dönmüş yüzlere
+dönüşüyordu; mağazalarda geçen birkaç ayda kimse kalmadı.
 
-Bu kulağa geldiğinden zor. Fotoğraf sürekli bir geçiş; boyama şablonu ise sonlu sayıda
-temiz, kapalı, boyanabilir alan. Birinden diğerine gitmek **kaç renk olacağına**,
-**sınırların nerede geçeceğine** ve **hangi detayın hayatta kalacağına** karar vermek
-demek — ve bunlardan birini yanlış yapmak oynanamaz bir sonuç üretiyor: çamura dönmüş bir
-yüz, bölgeler arasında kıl gibi beyaz dikişler ya da kimsenin ayırt edemediği iki palet
-rengi.
+Fotoğrafı pixel art'a çevirmek de ölçüldü ve elendi: 64×64'te konu tanınıyor ama yüz
+ifadesi kayboluyor; 128–256'da görüntü iyi ama kimsenin boyayamayacağı 16–65 bin kareye
+dönüşüyor.
+
+**2.0 içerik modelini tersine çeviriyor.** Her kullanıcının kendi (öngörülemeyen)
+girdisini getirmesi yerine Renkify **takvimli, seçilmiş içerik** sunuyor: günde bir, elle
+onaylanmış, AI ile üretilmiş pixel art açılıyor; geçmiş görseller açık kalıyor; günlük seri
+de geri dönmek için bir sebep veriyor — günlük bulmacalarla aynı döngü. Kalite her
+yüklemede umut edilmek yerine, içe aktarımda bir kez kontrol ediliyor.
 
 ---
 
 ## Öne Çıkan Özellikler
 
-- **Fotoğraf → şablon** — kamerayla çek ya da galeriden seç; görsel sunucuda işlenir ve
-  numaralı vektör şablon olarak geri döner.
-- **Asenkron işleme + push** — yükleme anında döner; şablon hazır olduğunda push bildirimi
-  gelir, kullanıcı dönen çarkın karşısında tutulmaz.
-- **Numaralarla boyama tuvali** — Skia ile çizilir, her zoom seviyesinde vektör keskinliği:
-  8×'e kadar pinch-zoom, sınırlı paylarla kaydırma, dokunarak doldurma, **basılı tutarak**
-  parmağın altındaki rengi seçme.
-- **Elini tutmayan yönlendirme** — seçili numaranın boyanmamış bölgeleri vurgulanır; bölge
-  numaraları kendi alanlarının içine sığan dairenin yarıçapına göre ölçeklenir, böylece
-  taşmaz ve çakışmaz.
-- **Palet varyantları** — şablonun kendi renklerinden türetilen pastel ve canlı paletler,
-  ödüllü reklamla açılır.
-- **Booster** — ufak bölgelerde tıkandığında ödüllü reklam beş bölgeyi otomatik boyar.
-- **His** — dokunsal geri bildirim, ses efektleri (kapatılabilir), bitişte konfeti.
-- **Kaydet ve paylaş** — biten eseri galeriye aktar ya da PNG olarak paylaş; görüntü,
-  şablon + boyanan bölgelerden cihazda yeniden üretilir.
-- **Şablon paylaşımı** — her şablonun **web linki, deep link ve QR kodu** olan bir paylaşım
-  jetonu var; uygulaması kurulu bir telefonda açıldığında doğrudan tuvale düşer.
-- **Oturumlar** — arkadaşlarını aynı şablonu boyamaya davet et; herkes kendi kopyasını
-  boyar, tüm katılımcılar bitirince oturum kapanır.
-- **Kütüphane** — şablonların ve yarım kalan boyamaların, cihazlar arasında devam eder.
-- **Kimlik doğrulama** — e-posta/şifre, Google ve Apple ile giriş.
-- **Yerelleştirme** — tam Türkçe & İngilizce (TR/EN), cihaz dili otomatik algılanır.
+- **Her gün bir yeni görsel** — kullanıcının _yerel_ gece yarısında açılıyor; geçmiş
+  günler tema ve zorluğa göre filtrelenebilen bir kütüphanede kalıyor.
+- **Pixel numaralarla boyama tuvali** — 128×128 ızgara, en fazla 32 renk; numaralar ve ızgara
+  çizgileri yakınlaştırdıkça beliriyor, seçili rengin kareleri vurgulanıyor.
+- **Fırçayla boyama, araç yok** — tek parmak, yakınlaştırmadan bağımsız parmak ucu
+  büyüklüğünde bir fırça gibi boyuyor; yalnızca seçili rengin kareleri boyanıyor, diğerleri
+  sessizce atlanıyor, yani boya asla taşmıyor. İki parmak kaydırıp yakınlaştırıyor.
+- **Basılı tutarak renk seçme** — bir kareye ~400 ms basılı tut, rengini seç ve parmağını
+  kaldırmadan boyamaya devam et.
+- **Günlük seri** — _günün_ görselini kendi gününde bitirmek sayılıyor (Wordle mantığı);
+  kaçırılan görseli sonradan boyamak seriyi geri getirmiyor.
+- **Birlikte boya** — arkadaşlarını bir linkle davet et; herkes kendi kopyasını boyuyor ve
+  birbirinin ilerlemesini görüyor; grup başına en fazla 10 kişi, katılımda ve bitişte push.
+- **Günlük hatırlatma** — kullanıcının kendi saat diliminde 10:00'da bir push; yalnızca
+  o gün gerçekten yeni görsel açıldıysa.
+- **Booster** — son birkaç kare bulunamıyorsa ödüllü reklam seçili renkten 40 kare boyuyor.
+- **Kaydet ve paylaş** — biten eser cihazda net bir PNG olarak üretiliyor.
+- **Önce oyna, sonra üye ol** — misafir hesapla hemen başla; e-posta/şifre, Google ve Apple
+  ile giriş aynı hesabı yükseltiyor.
+- **Yerelleştirme** — tam Türkçe ve İngilizce, cihaz dili otomatik algılanıyor.
 
 ---
 
 ## Sistem Mimarisi
 
-**Tek depo, dört bağımsız uygulama.** Turborepo yok, paylaşılan paket yok — klasörlerin
-ayrı araç zincirleri var ve hiç kod paylaşmıyorlar; monorepo araçları karşılığı olmayan bir
-karmaşıklık olurdu.
+**Tek repo, üç bağımsız uygulama.** Turborepo yok, paylaşılan paket yok — klasörlerin ayrı
+araç zincirleri var ve kod paylaşmıyorlar; monorepo araçları karşılığı olmayan bir yük
+olurdu.
 
 ```
 renkify/
-├── backend/                 NestJS REST API  ── PostgreSQL · RabbitMQ
-│   └── python-service/      FastAPI + OpenCV görüntü hattı (yalnızca iç ağ)
-├── web/                     Next.js tanıtım sitesi + paylaşım yönlendirmesi
-└── mobile/                  Expo (React Native) iOS/Android uygulaması
+├── backend/        NestJS REST API ── PostgreSQL
+│   └── content/    toplu içe aktarma için kaynak görseller + manifest
+├── web/            Next.js: landing, yasal sayfalar, paylaşım köprüsü, admin paneli
+└── mobile/         Expo (React Native) iOS/Android uygulaması
 ```
 
 ```
                  ┌────────────────────┐
-   iOS / Android │  Expo mobil uygl.  │──┐
-                 └────────────────────┘  │   Bearer access token
-                    Skia tuvali          │   (refresh: Keychain/Keystore)
-                    cihazda PNG          │
+   iOS / Android │  Expo mobil uyg.   │──┐  Bearer access token
+                 │ Skia piksel tuvali │  │  (refresh Keychain/Keystore'da)
+                 └────────────────────┘  │
                                          │        ┌──────────────────────────┐
                  ┌────────────────────┐  │        │   NestJS REST API        │
-   Tarayıcı      │  Next.js web uygl. │──┼─HTTPS──│  · Auth (web + mobil)    │
-                 │  landing · yasal   │  │        │  · Şablon / Boyama       │
-                 │  share/[token]     │  │        │  · Oturum                │
-                 └────────────────────┘  │        └────┬────────────────┬────┘
-                                         │             │                │
-                                         │        ┌────┴─────┐   ┌──────┴──────┐
-                                         │        │ Postgres │   │  RabbitMQ   │
-                                         │        └──────────┘   └──────┬──────┘
-                                         │                    kalıcı    │ kuyruklar
-                                         │        ┌─────────────────────┴────┐
-                                         └────────│  Python worker           │
-                                                  │  OpenCV · scikit-learn   │
-                                                  │  fotoğraf → numaralı SVG │
-                                                  └──────────────────────────┘
+   Tarayıcı      │  Next.js web uyg.  │──┼─HTTPS──│  · Auth (web + mobil)    │
+                 │  landing · yasal   │  │        │  · Görseller + takvim    │
+                 │  share/s/[id]      │  │        │  · Boyamalar · Gruplar   │
+                 │  /admin            │  │        │  · Günlük push zamanl.   │
+                 └────────────────────┘  │        └────────────┬─────────────┘
+                                         │                     │
+                                         │               ┌─────┴─────┐
+                                         │               │ Postgres  │
+                                         │               └───────────┘
 ```
 
-Python servisinin **dışa açık rotası yok** — yalnızca iç Docker ağından ve yalnızca kuyruk
-üzerinden erişilebilir.
+2.0 üretimden iki servisi çıkardı: **Python görüntü işçisi ve RabbitMQ.** İçerik artık
+içe aktarımda bir kez, backend içinde TypeScript ile işleniyor — kuyruğa koyulacak
+kullanıcı başına görüntü işleme kalmadı.
 
 ---
 
-## Teknoloji Yığını
+## Teknoloji
 
-| Katman | Yığın |
-|---|---|
-| **Backend** | NestJS 11, TypeScript, Prisma + PostgreSQL 16, RabbitMQ (amqplib), JWT + Passport, Winston, Swagger, Helmet, Throttler |
-| **Hat (pipeline)** | Python, FastAPI, OpenCV (headless), NumPy, scikit-learn, pika |
-| **Web** | Next.js 16 (App Router), React 19, next-intl, TanStack Query, Zustand, Tailwind CSS 4 |
-| **Mobil** | Expo 56 + React Native 0.85, expo-router, **React Native Skia**, Reanimated 4, Gesture Handler, TanStack Query, Zustand, i18next, AdMob |
-| **Altyapı** | Docker (multi-stage), Docker Compose, Traefik v3 (TLS), Contabo VPS, Sentry, EAS Build/Submit/Update |
+| Katman      | Teknoloji                                                                                                                               |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **Backend** | NestJS 11, TypeScript, Prisma + PostgreSQL 16, JWT + Passport, `@nestjs/schedule`, pngjs, Winston, Swagger, Helmet, Throttler           |
+| **Web**     | Next.js 16 (App Router), React 19, next-intl, TanStack Query, Zustand, Tailwind CSS 4                                                   |
+| **Mobil**   | Expo 56 + React Native 0.85, expo-router, **React Native Skia**, Reanimated 4, Gesture Handler, TanStack Query, Zustand, i18next, AdMob |
+| **Altyapı** | Docker (multi-stage), Docker Compose, Traefik v3 (TLS), VPS, GitHub Actions, Sentry, EAS Build/Submit/Update                            |
 
 ---
 
-## Görüntü İşleme Hattı
+## İçerik Hattı
 
-Ürünün CRUD olmayan kısmı burası. İçeri bir fotoğraf girer, dışarı numaralı, boşluksuz,
-boyanabilir bir SVG çıkar.
+CRUD olmayan kısım: AI ile üretilmiş bir görsel giriyor, boyanabilir, numaralı 128×128
+bir ızgara çıkıyor.
+
+**İçe aktarma adımı neden var?** Görsel üreticiler pixel art'a _benzeyen_ ama pixel art
+olmayan bir şey üretiyor: eşit olmayan "pikseller", JPEG benzeri gürültü, yumuşatılmış
+kenarlar ve 100 binden fazla farklı renk. Üreticiden renkleri azaltmasını ya da ızgaraya
+oturtmasını istemek görselleri cansızlaştırdı; serbest çizdirip ızgarayı sonradan oturtmak
+onları canlı tuttu.
 
 ```
-çöz → yeniden boyutlandır (1024px) → bilateral yumuşatma → yüz tespiti
-     → ağırlıklı K-Means (LAB) → ΔE birleştirme → küçük parça eritme
-     → bağlı bileşenler → piksel-kenarı konturları → SVG + önizleme PNG
+decode → median cut (64) → kare başına çoğunluk oyu (128×128)
+       → Lab k-means (≤32, sabit seed) → ΔE<8 birleştirme → tek kare temizliği
+       → nadir renkleri katma → paleti sıralama → ölçüm → zorluk
 ```
 
-**1. Ön işleme.** Sert bir bayt sınırıyla çöz, uzun kenarı 1024px'e indir, ardından
-bilateral filtre — gürültüyü düzlerken kenarları korur, ki bölge tabanlı bir şablonun tam
-olarak ihtiyacı budur.
+1. **Çoğunluk oyuyla ızgaraya oturtma.** Kaynak önce 64 renge indiriliyor (5 bitlik
+   histogramda median cut), böylece kenar yumuşatma gürültüsü toplanıyor; sonra 128×128
+   karenin her biri **kendi içinde en çok yer kaplayan rengi** alıyor. Karenin ortasından
+   örnek almak ve üreticinin piksel ölçeğini tahmin etmek de denendi — bulunacak düzenli
+   bir ızgara yok, yanlış ölçek yüzleri bozdu.
+2. **Lab uzayında, deterministik palet.** CIE Lab'da k-means, en fazla 32 renk, sabit
+   seed'li PRNG (mulberry32) — aynı görsel her zaman aynı ızgaraya dönüşüyor; bu önemli,
+   çünkü kullanıcı ilerlemesi kare bazında saklanıyor.
+3. **Ayırt edilemeyen renkler birleşiyor.** ΔE 8'den yakın çiftler birleştiriliyor —
+   kimsenin ayırt edemediği iki palet numarası tek numaradan kötü.
+4. **Tek kareler temizleniyor, ama dikkatle.** Bütün komşularından farklı tek bir kare,
+   _ancak_ ΔE 25 içindeyse en sık komşusuna katılıyor — gürültü gidiyor, gözler ve
+   parlamalar kalıyor.
+5. **Nadir renkler** en yakın renge katılıyor (birkaç kare için palette yer açmaya
+   değmez); palet önce nötr tonlar, sonra renk tonuna göre sıralanıyor.
+6. **Gözle değil, ölçerek.** Her içe aktarma renk sayısını, en az kullanılan rengi,
+   4-bağlantılı bölge sayısını, tek kareleri ve en yakın renk çiftini raporluyor; zorluk
+   bölge sayısından hesaplanıyor. Kabul hedefleri pilot ölçümlerden geldi: 500–1.000
+   bölge, en fazla 250 tek kare.
 
-**2. Yüz farkındalıklı ağırlıklandırma.** Global K-Means kümelerini piksellerin olduğu yere
-harcar; bir portrede orası arka plandır — yüzler iki üç çamurlu tona çöküyordu. Haar
-kaskadı yüzleri bulur, kutular saçı, kulakları ve boynu içine alacak şekilde büyütülür ve o
-piksellere **yüzün, görüntünün geri kalanının tamamına kıyasla ~%60 kadar çektiği** bir
-ağırlık verilir — tam kadraj bir yakın çekimin arka planı kümesiz bırakmaması için
-tavanlanmış olarak.
+### Yayın akışı
 
-**3. RGB'de değil LAB'de kuantalama.** Algısal uzay: görsel olarak aynı tonlar aynı kümeye
-düşer, farklı olanlar düşmez. K-Means 150 bin piksellik örneklemle fit edilir, atama tüm
-görüntüye yapılır.
-
-**4. Renk sayısı bir kota değil, tavan.** K-Means her zaman tam *k* merkez döndürür; bu
-yüzden ~8 gerçek tonu olan bir görselden neredeyse birebir aynı iki renk çıkıyordu —
-oyuncunun ayırt edemediği iki numara, tek bir görsel alanı rastgele ikiye bölüyordu.
-Birbirine **CIE76 ΔE eşiğinden** yakın kümeler ikişerli birleştirilir (piksel sayısıyla
-ağırlıklı, ki büyük bir alan bir kırıntıya doğru sürüklenmesin), **yüzlerde daha katı bir
-eşikle** — ten geçişleri küçük adımlarda yaşar, onları birleştirmek 2. adımı boşa çıkarır.
-Bir taban değeri, sisli ve düşük kontrastlı bir fotoğrafın üç lekeye çökmesini engeller.
-
-**5. Atma, erit.** Kuantalama binlerce kırıntı bırakır. Bunları atmak boyanamayan beyaz
-delikler bırakıyordu; onun yerine eşiğin altındaki bileşenler en yaygın komşularına eritilir
-ve durağanlaşana dek tur döner — etiket haritası düzlemi boşluksuz kaplar. Yüz kutularının
-içinde eşik düşer, böylece gözler, kaşlar ve dudaklar gerçek bölge olarak hayatta kalır.
-
-**6. Dikişsiz konturlar.** `findContours` sınır piksellerinin *merkezinden* geçer ve
-kimseye ait olmayan yarım piksellik bir şerit bırakır — 1×'te görünmez, zoom'da beyaz dikiş.
-Maskeyi büyütmek hatayı sadece yer değiştirir (bu kez komşular örtüşür ve yanlış renk taşar).
-Çözüm: konturu 2× maskede sürmek — orada her köşenin **parity'si o köşenin piksel kenarının
-hangi tarafına ait olduğunu kodlar** — sonra koordinatları yarım piksel ızgarasına oturtmak.
-Paylaşılan kenarı ters yönlerden yürüyen iki komşu **birebir aynı koordinatlara** varır — ne
-boşluk ne örtüşme.
-
-Bu kısıt aynı zamanda **kontur sadeleştirmesinin neden hiç olmadığını** da açıklıyor.
-`approxPolyDP` kayıplı: bölge başına uygulandığında paylaşılan kenarın iki tarafı için farklı
-sonuç üretir (ölçüldü: ε=0.8'de piksellerin ~%0.27'si açıkta kalıyor), paylaşılan kenar başına
-bir kez uygulandığında ise sadeleşen yaylar birbirini kesip yeni boşluklar açar. Boyut kazancı
-bunun yerine kayıpsız yollardan geri alındı — aşağıya bakın.
-
-**7. SVG üretimi.** Her bölge tek bir `<path>` yazar: `fill-rule="evenodd"` (içteki bölgeler
-delik olarak açık kalsın), kendi stroke'u ve etiket, numara ile **erişilemezlik kutbunu**
-taşıyan data öznitelikleri — yani mesafe dönüşümüyle hesaplanan, içe yazılabilen en büyük
-dairenin merkezi; çünkü ağırlık merkezi içbükey bölgelerde alanın *dışına* düşüyor ve
-numaralar üst üste biniyordu. İki kayıpsız boyut kazancı: eksene paralel adımlar `L x y`
-yerine `H`/`V` ile yazılır (piksel-kenarı konturları neredeyse tümüyle eksene paralel olduğu
-için koordinatların yarısı gider) ve dosyanın ~%40'ını oluşturan, birebir kopya olan ayrı
-"outline" path'i silinip yerine bölge başına stroke kondu. Sonuç, eski *sadeleştirilmiş*
-çıktıdan da küçük.
-
-**8. Önizleme PNG'si.** Mobil kütüphane eskiden kart başına tam bir SVG render ediyordu —
-JS thread'inde yüzlerce path, liste öğesi başına ~776KB. Hat artık doğrudan etiket
-haritasından ve paletten kurulan 400px'lik bir raster de üretiyor (sınır = "sağ/alt
-komşusundan farklı"), yaklaşık **1/20 boyutunda** ve sunucu tarafında vektör render'a gerek
-kalmadan.
+- **Admin panelinden yükleme** — PNG + TR/EN başlık + tema + prompt → sunucu aynı işlemi
+  yapıyor → görsel **taslak** oluyor; orijinali, 128×128 hâli, numaralı şablon, palet,
+  ölçümler ve uyarılar yan yana görünüyor.
+- **Onay → takvim.** Tarihsiz onay, **henüz hiçbir saat diliminde başlamamış ilk boş güne**
+  yerleşiyor — bir görsel bir yerde göründüyse geri alınamaz, bu yüzden "hemen yayınla"
+  yok. Yayına girmiş görseller gizlenebiliyor, taşınamıyor ya da silinemiyor.
+- **Orijinaller saklanıyor** (ayrı tablo); kurallar değişirse bütün katalog yeniden
+  işlenebiliyor. CLI içe aktarma (`import:artworks`, varsayılan dry-run) toplu yüklemeyi ve
+  lansman dolgusunu üstleniyor.
 
 ---
 
-## Backend Tasarımından Öne Çıkanlar
+## Backend Tasarımında Öne Çıkanlar
 
-- **Kuyrukla ayrıştırılmış işleme** — API kalıcı bir RabbitMQ kuyruğuna yayınlayıp hemen
-  döner; Python worker `prefetch=1` ile tüketir ve sonucu bir sonuç kuyruğuna yayınlar. İki
-  taraf da geri çekilmeli yeniden bağlanır, yayın hataları sessizce yutulmaz — broker'ın
-  yeniden başlaması kullanıcının yüklemesini kaybettirmez.
-- **Çift modlu kimlik doğrulama** — tek backend, iki farklı token taşıma biçimi: mobil
-  refresh token'ı cihazın güvenli deposunda tutar (401 → şeffaf yenile-ve-tekrar dene), web
-  **httpOnly refresh cookie** kullanır (XSS'e kapalı). İkisinde de Google & Apple ile giriş.
-- **Sunucu otoriteli boyama** — boyanan bölge id'leri ve seçili palet varyantı sunucuda,
-  kullanıcı-şablon başına tek satırda (upsert) durur. İlerleme yeniden kurulumdan sağ çıkar
-  ve kullanıcıyı cihazlar arasında takip eder.
-- **Ağır hiçbir şey saklanmıyor.** Orijinal fotoğraf hiç kalıcılaştırılmaz (KVKK yüzeyi de
-  küçülür), biten eserin PNG'si de saklanmaz — istemci onu şablon + boyanan bölgelerden
-  yeniden üretir ve PNG yalnızca paylaş/indir anında oluşur.
-- **Paylaşım** — her şablon, web linkine, deep link'e ve sunucuda üretilen bir QR koda açılan
-  bir paylaşım jetonu taşır; web'deki `/share/[token]` rotası uygulaması olmayanlara köprü olur.
-- **Push bildirimleri** — şablon hazır, oturum daveti ve boyama tamamlandı olayları;
-  bildirim hataları ana akışı asla bloklamaz.
-- **Kesişen sorumluluklar** — standart yanıt zarfı, sayfalama interceptor'ı, global
-  doğrulama, yapılandırılmış Winston loglamasıyla merkezî exception filtresi (5xx'ler
-  Sentry'ye), hız sınırlama, Helmet, sıkıştırma, Swagger.
-- **Koşullu Sentry** — üç uygulamaya da kurulu ama **DSN'e bağlı**: DSN yoksa tamamen no-op,
-  böylece kimlik bilgileri var olmadan güvenle merge edilebilir.
-
----
-
-## Mobil Tasarımdan Öne Çıkanlar
-
-- **Tuval SVG değil, Skia.** Bölge path'leri bir kez Skia path'ine çevrilir; zoom ve
-  kaydırma bir `Group` transform'u, yani eser 8×'te raster gibi pikselleşmek yerine vektör
-  keskinliğinde kalır. Hareketler Reanimated + Gesture Handler ile UI thread'inde koşar.
-- **Tekrar tekrar elden geçen etkileşim detayları** — basılı tutarak renk seçme, esere
-  kenarlarda nefes payı bırakmak için sığdırmanın biraz altında bir dinlenme zoom'u, kenardaki
-  bölgeler kullanıcının başparmağının altında kalmasın diye paylı kaydırma sınırları ve her
-  bölgenin içe yazılı yarıçapından türeyen numara puntoları.
-- **Geriye dönük uyumlu şablon ayrıştırma** — SVG formatı iki kez değişti (numaralar, sonra
-  bölge başına stroke); ayrıştırıcı hem yeni hem eski biçimi eşliyor, aylar önce üretilmiş
-  şablonlar hâlâ açılıyor.
-- **Sunucu durumu vs. uygulama durumu** — API verisi için TanStack Query (şablonun işlenme
-  durumunu yoklamak dahil), oturum ve tercihler (dil, tema, ses) için güvenli depoya yazan
-  Zustand.
-- **Gelir modeli** — boyama bitince AdMob geçiş reklamı, palet varyantları ve bölge booster'ı
-  için ödüllü reklam. Ödeme duvarı yok.
-- **Dağıtım** — `runtimeVersion: fingerprint` ile EAS Build/Submit, artı JS sürümleri için
-  **EAS Update** (OTA); güncellemeler build profilinin env'ini enjekte eden bir script ile
-  yayınlanıyor, çünkü `EXPO_PUBLIC_API_URL`'ü taşımayan bir bundle üretimi sessizce
-  localhost'a bağlardı. İstemci artık sessiz kalmak yerine yüksek sesle patlıyor.
-- **Tablet duyarlı yerleşim** ve merkezî palet, boşluk ve tipografi ölçekleriyle açık/koyu tema.
+- **Geleceği sızdırmayan takvim.** İstemciler _yerel_ tarihlerini gönderiyor (`?date=`);
+  sunucu bunu dünyadaki en ileri saat dilimi olan UTC+14'e göre kırpıyor. Böylece görsel
+  her kullanıcının kendi gece yarısında açılıyor; daha ilerisi hiç dönmüyor — istemcide
+  gizlenmiyor, hiçbir cevapta yok.
+- **Kompakt içerik.** Bir görsel, bir palet (JSON) artı kare başına bir palet index'i olan
+  16.384 karakterlik bir string — ~16 KB, object storage gerekmiyor.
+- **Bit dizisi olarak ilerleme.** Bir boyama 2.048 bayt (kare başına bir bit). `PUT`
+  **bit düzeyinde OR** ile birleştiriyor: boyama yalnızca kare ekliyor, bu yüzden eski bir
+  cihaz ilerlemeyi geri alamıyor ve kayıtlar idempotent. Tüm kareler boyanınca boyama
+  kendiliğinden tamamlanıyor — unutulacak ya da yarışacak ayrı bir "tamamla" ucu yok.
+- **Yerel günlerden seri.** Tamamlanma, cihazın yerel gününü kaydediyor; bir görselin seri
+  penceresi bir sonraki görsel açılana kadar sürüyor, böylece takvimdeki boş günler
+  kimsenin serisini bozmuyor.
+- **Saat dilimine duyarlı push.** Bir zamanlayıcı 15 dakikada bir çalışıyor ve her
+  kullanıcıya _kendi_ saatinde 10:00'da, _kendi_ dilinde, yalnızca o gün yeni görsel
+  açıldıysa tek bir push gönderiyor — son gönderilen günle tekrar engelleniyor.
+- **Çift modlu kimlik doğrulama** — tek backend, iki token taşıma yolu: mobil refresh
+  token'ı güvenli depoda tutuyor (401 → şeffaf yenile-ve-tekrar dene), web **httpOnly
+  refresh cookie** kullanıyor. Misafirler gerçek bir hesap alıyor ve hesap yerinde
+  yükseltiliyor.
+- **Ortak katman** — standart cevap zarfı, sayfalama interceptor'ı, global doğrulama,
+  yapılandırılmış Winston loglu merkezi hata filtresi (5xx Sentry'ye), rate limit, Helmet,
+  sıkıştırma, Swagger. Sentry **DSN'e bağlı**: DSN yoksa tamamen etkisiz.
 
 ---
 
-## Web Tasarımından Öne Çıkanlar
+## Mobil Tasarımda Öne Çıkanlar
 
-- Next.js 16 App Router, `[locale]` rotalamasıyla (next-intl) — landing, yasal sayfalar
-  (gizlilik, şartlar, çerezler, KVKK), iletişim formu ve paylaşım köprüsü.
-- **Paylaşım köprüsü** — `/share/[token]`, deep link'i kendi başına çözemeyen bir cihazda
-  paylaşılan şablon linkinin açtığı sayfa: açılışta `renkify://` devrini dener, olmazsa
-  "uygulamayı indir" ekranına düşer; sohbette paylaşılan link asla çıkmaza girmez.
-- **Hero için hazır bileşen kütüphanesi yok** — pastel kimlik için elle yazılmış bir CSS
-  katmanı (`landing.css`), shadcn/Tailwind ilkelleri yalnızca gerçek bir formun (iletişim)
-  gerektiği yerde. Kaydırma animasyonları IntersectionObserver ile sürülüyor.
-- Önce statik: web tarafında veritabanı yok, herkese açık sayfalar API'ye hiç dokunmadan
-  render oluyor; yalnızca iletişim formu backend'e istek atıyor.
-- Başta planlanan ayrı depolar yerine tek Next.js projesi: tek deploy, tek Traefik rotası,
-  subdomain yok — projenin ölçeğine uygun olan bu.
+- **Tuval 16 bin view değil, tek bir görüntü.** Izgara Skia'ya tek bir 128×128 görüntü
+  olarak yükleniyor ve en yakın komşu örneklemeyle çiziliyor; ızgara çizgileri ve numaralar
+  yalnızca belirli yakınlaştırma eşiklerinden sonra beliren bir Skia `Picture`.
+  Yakınlaştırma ve kaydırma UI thread'inde bir dönüşüm, bu yüzden boyama kare hızında kalıyor.
+- **Dokunuş → kare hesabı UI thread'inde.** Jestler Gesture Handler + Reanimated üzerinden
+  çalışıyor; hızlı vuruşlarda fırça izi iki örnek arasındaki çizgi boyunca süpürülüyor,
+  kare atlanmıyor. Fırçanın ekrandaki boyutu sabit: yakınlaştırınca doğal olarak tek kareye
+  iniyor, uzaklaştırınca geniş alan boyuyor — fırça boyutu ayarına gerek yok. Çok uzakta
+  tek parmak görseli kaydırıyor, dokunuş yakınlaştırıyor.
+- **Tek jest, küçük bir durum makinesi** — dokunma, sürükleme ve basılı-tut-seç-sonra-boya
+  birbiriyle yarışan tanıyıcılar değil, süre/mesafe eşikli tek bir pan jesti.
+- **İlerleme kaydı** toplu — her karede değil, parmak kalkınca ve birkaç saniyede bir;
+  sunucudaki OR birleştirme tekrar denemeleri zararsız kılıyor.
+- **Duraklamayı bekleyen reklamlar.** Açılış reklamı kullanıcı boyamaya başlayana kadar
+  bekliyor, sonra ilk boşta kalma anında gösteriliyor ya da atlanıyor; ödüllü reklamlar
+  booster'ı çalıştırıyor. Ödeme duvarı yok.
+- **Dağıtım** — `runtimeVersion: fingerprint` ile EAS Build/Submit ve JS sürümleri için
+  **EAS Update** (OTA). Mağazadan yeni kurulumlar açılış güncellemesini kısa süre bekliyor;
+  güncellemeler build profilinin env'ini enjekte eden bir script ile yayınlanıyor, çünkü
+  `EXPO_PUBLIC_API_URL` eksik bir bundle aksi hâlde sessizce localhost'a gidiyordu.
 
 ---
 
-## Anlatmaya Değer Mühendislik Kararları
+## Web Tasarımında Öne Çıkanlar
 
-- **Görüntü için Python, orkestrasyon için Node.** OpenCV JavaScript'te olgun değil. NestJS
-  yönetir, Python pikselleri işler, RabbitMQ aradaki dikiştir — ve Python servisi kamuya açık
-  internete hiç çıkmaz.
-- **Oyun motoru yok.** 2B boyamanın fiziğe ya da 3B'ye ihtiyacı yok; React Native + Skia aynı
-  sonucu Unity ya da Godot'nun karmaşıklığının çok altında veriyor.
-- **Object storage yok — şimdilik.** Cloudflare R2 tasarıma girdi ve bilinçli olarak ertelendi:
-  barındırılacak bir asset kataloğu yok (fotoğrafı kullanıcı getiriyor), SVG'ler metin ve
-  veritabanında duruyor, kaynak fotoğraf ile sonuç PNG'si zaten hiç saklanmıyor. R2 bir
-  *ölçek tetikleyicisi*, lansman gereksinimi değil — geçiş yolu tek bir fonksiyondan geçiyor.
-- **Önce doğruluk, sonra kayıpsız sıkıştırma.** Dikiş hatası kontur sadeleştirmesini devre
-  dışı bıraktı; boyut kaybını kabullenmek yerine kopya outline path'i ve gereksiz koordinatlar
-  gitti — sonuç eskisinden de küçük çıktı.
-- **Deploy'suz ayarlanabilir.** Hattaki her eşik (renk tavanı, ΔE sınırları, yüz ağırlıkları,
-  minimum bölge alanları, stroke kalınlığı) bir ortam değişkeninden okunuyor; gerçek
-  fotoğraflar üzerinde ince ayar yeniden derleme gerektirmiyor.
+- `[locale]` yönlendirmeli Next.js 16 App Router (next-intl) — landing, yasal sayfalar
+  (gizlilik, koşullar, çerezler, KVKK), iletişim formu, paylaşım köprüsü ve admin paneli.
+- **Paylaşım köprüsü** — `/share/s/[id]`, bir "birlikte boya" davetinin app link'i kendisi
+  çözemeyen bir cihazda açtığı sayfa; uygulamaya devrediyor ya da "uygulamayı indir"
+  sayfasına düşüyor, yani sohbette paylaşılan link asla çıkmaza girmiyor. iOS universal
+  link ve Android app link dosyaları `.well-known` altından sunuluyor.
+- **Hero için bileşen kütüphanesi yok** — görsel kimlik için elle yazılmış bir CSS katmanı;
+  shadcn/Tailwind yalnızca gerçek bir formun gerektirdiği yerde.
+- Statik öncelikli herkese açık sayfalar: web tarafında veritabanı yok; API ile yalnızca
+  iletişim formu ve admin paneli konuşuyor.
+
+---
+
+## Altını Çizmeye Değer Mühendislik Kararları
+
+- **Zevke göre değil, ölçüme göre pivot.** Her aday yaklaşım için — fotoğraf hattı, 64/128/256'da
+  fotoğraf → pixel art, iki görsel üretici, 64'e karşı 128 ızgara, 24'e karşı 32 renk —
+  bölge sayısı, tek kare ve renk mesafeleri, hiçbiri koda dönüşmeden önce ölçüldü.
+- **En zor parça karşılığını vermeyince onu sil.** Python/OpenCV işçisi ve RabbitMQ 1.x'in
+  en ilginç mühendisliğiydi; 2.0'da yapacak işleri kalmadı, gittiler — şablon modeli, uçları
+  ve kamera/fotoğraf izinleriyle birlikte. Backend image'ı 1,04 GB'tan 465 MB'a indi (Prisma
+  CLI tek seferlik bir `migrate` servisine taşındı).
+- **Kuralları istemcide değil kaynağında koy.** Gelecek sunucuda filtreleniyor, ilerleme
+  yalnızca birleşiyor, tamamlanma türetiliyor — mobil uygulama saf kalıp yine de doğru
+  çalışabiliyor.
+- **Oyun motoru yok.** 2D boyama fizik ya da 3D istemiyor; React Native + Skia, aynı sonuç
+  için Unity veya Godot'nun karmaşıklığının çok küçük bir kısmı.
+- **Object storage yok — şimdilik.** Görseller ~16 KB metin, ilerleme 2 KB, biten PNG'ler
+  cihazda üretiliyor ve hiç saklanmıyor. Object storage bir ölçek tetikleyicisi, lansman
+  şartı değil.
+
+---
+
+## Geriye Bakış: 1.x Fotoğraf Hattı
+
+Gerçek problemleri çözdüğü için yine de özetlemeye değer:
+
+- **Yüz-farkındalıklı kuantalama** — Haar cascade yüz kutuları K-Means'te ağırlık
+  artışı alıyordu, böylece portredeki yüz iki çamurlu tona çökmüyordu.
+- **Renk sayısı bir kota değil, tavan** — CIE76 ΔE eşiğinden yakın K-Means merkezleri
+  birleştiriliyordu; yüzlerin içinde daha sıkı bir eşikle.
+- **Atma, erit** — küçük bileşenler komşularına katılıyordu; şablonda boyanamayan delik
+  kalmıyordu.
+- **Dikişsiz vektör konturlar** — köşe paritesinin piksel kenarının hangi tarafına ait
+  olduğunu kodladığı 2× maske üzerinde iz sürmek, komşu bölgelere bayt bayt aynı ortak
+  kenarlar verdi: kıl gibi boşluk yok, üst üste binme yok.
+- **Kuyrukla ayrıştırılmış işleme** — NestJS kalıcı bir RabbitMQ kuyruğuna yayınlıyor,
+  Python işçisi `prefetch=1` ile tüketiyor, şablon hazır olunca push bildirimi gidiyordu.
+
+Çalışıyordu; sadece fotoğraflar iyi boyama sayfası olmuyordu. 2.0 dersi tutuyor —
+algoritmayı değil çıktıyı ölç — kodu bırakıyor.
 
 ---
 
 ## Altyapı ve Dağıtım
 
-- Backend, web ve Python worker **çok aşamalı Dockerfile'larla konteynerize**; tek bir Docker
-  Compose yığını (API · web · worker · PostgreSQL · RabbitMQ), önünde TLS ve yönlendirme için
-  **Traefik v3**, kendine ait bir VPS üzerinde.
-- **Mobil** EAS ile (development / preview / production profilleri) dağıtılıyor, yalnızca JS
-  değişiklikleri için OTA güncellemeleriyle.
+- Backend ve web, multi-stage Dockerfile'larla **konteynerde**; tek bir Docker Compose
+  yığını (API · web · PostgreSQL · tek seferlik migrate), TLS ve yönlendirme için
+  **Traefik v3** arkasında, ayrılmış bir VPS'te. `main`'e push GitHub Actions ile deploy ediyor.
+- **Mobil** EAS üzerinden çıkıyor (development / preview / production profilleri); yalnızca
+  JS değişiklikleri için OTA güncelleme, Android'de R8 küçültme.
 
 ---
 
-## Durum ve Yol Haritası
+## Durum
 
 - 🌐 Web — [renkify.net](https://renkify.net) adresinde yayında
-- 🚧 iOS — TestFlight'ta, App Store başvurusu sürüyor
-- 🚧 Android — build alınıyor, sırada Play Store başvurusu var
+- ✅ iOS — 2.0 [App Store](https://apps.apple.com/app/id6788529357)'da yayında
+- 🚧 Android — Google Play'de kapalı testte
 
 ---
 
-<sub>Tasarım ve geliştirme: Sertaç Can. Kaynak kod özeldir; bu depo kod içermeyen bir mimari
-vaka çalışmasıdır.</sub>
+<sub>Sertaç Can tarafından tasarlandı ve geliştirildi. Kaynak kod özel; bu depo bir mimari
+vaka çalışması.</sub>
