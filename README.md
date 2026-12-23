@@ -7,7 +7,7 @@
 
 🌐 **Web:** [renkify.net](https://renkify.net) &nbsp;·&nbsp;
 🍎 **App Store:** [Renkify](https://apps.apple.com/app/id6788529357) &nbsp;·&nbsp;
-🤖 **Google Play:** in closed testing
+🤖 **Google Play:** [Renkify](https://play.google.com/store/apps/details?id=net.renkify.mobile) &nbsp;·&nbsp;
 
 > **About this repository.** This is a **case study / architecture write-up** of an app I
 > designed and built end-to-end (content pipeline, backend, web and mobile). The product
@@ -292,7 +292,7 @@ the output, not the algorithm — and drops the code.
 
 - 🌐 Web — live at [renkify.net](https://renkify.net)
 - ✅ iOS — 2.0 live on the [App Store](https://apps.apple.com/app/id6788529357)
-- 🚧 Android — in closed testing on Google Play
+- ✅ Android — 2.0 live on the [GooglePlay](https://play.google.com/store/apps/details?id=net.renkify.mobile)
 
 ---
 
