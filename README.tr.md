@@ -7,7 +7,7 @@
 
 🌐 **Web:** [renkify.net](https://renkify.net) &nbsp;·&nbsp;
 🍎 **App Store:** [Renkify](https://apps.apple.com/app/id6788529357) &nbsp;·&nbsp;
-🤖 **Google Play:** kapalı testte
+🤖 **Google Play:** [Renkify](https://play.google.com/store/apps/details?id=net.renkify.mobile) &nbsp;·&nbsp;
 
 > **Bu depo hakkında.** Bu, uçtan uca (içerik hattı, backend, web ve mobil) tasarlayıp
 > geliştirdiğim bir uygulamanın **vaka çalışması / mimari yazısı**. Ürünün kaynak kodu
@@ -290,7 +290,7 @@ algoritmayı değil çıktıyı ölç — kodu bırakıyor.
 
 - 🌐 Web — [renkify.net](https://renkify.net) adresinde yayında
 - ✅ iOS — 2.0 [App Store](https://apps.apple.com/app/id6788529357)'da yayında
-- 🚧 Android — Google Play'de kapalı testte
+- ✅ Android — 2.0 [GooglePlay](https://play.google.com/store/apps/details?id=net.renkify.mobile)'da yayında
 
 ---
 
