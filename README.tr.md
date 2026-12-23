@@ -290,7 +290,7 @@ algoritmayı değil çıktıyı ölç — kodu bırakıyor.
 
 - 🌐 Web — [renkify.net](https://renkify.net) adresinde yayında
 - ✅ iOS — 2.0 [App Store](https://apps.apple.com/app/id6788529357)'da yayında
-- ✅ Android — 2.0 [GooglePlay](https://play.google.com/store/apps/details?id=net.renkify.mobile)'da yayında
+- ✅ Android — 2.0 [GooglePlay](https://play.google.com/store/apps/details?id=net.renkify.mobile)'de yayında
 
 ---
 
